@@ -57,6 +57,7 @@ export class HomePage {
   }
 
   async verifyNewBooksPage() {
+    await this.newBooksHeading.waitFor();
     await expect(this.newBooksHeading).toBeVisible();
     await expect(this.newBooksHeading).toHaveText('Nowości z kategorii Książki');
   }

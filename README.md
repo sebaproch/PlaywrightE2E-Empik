@@ -74,10 +74,12 @@ npm or yarn package manager
 ## Installation
 
 ### Clone the repository:
+
 ```
 git clone <repository-url>
 cd <project folder name>
 ```
+
 ### Install dependencies:
 
 npm install
