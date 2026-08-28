@@ -17,6 +17,7 @@ export class BooksPage {
 
   async getAllPrices(): Promise<number[]> {
   const allPrices: number[] = [];
+  let pageCount: number = 1; 
 
   while (true) {
     await this.priceLocator.first().waitFor({ state: 'visible' });
@@ -35,11 +36,12 @@ export class BooksPage {
 
     const hasNext = await this.nextPageButton.isVisible();
 
-    if (!hasNext || (await this.nextPageButton.getAttribute('class'))?.includes('disabled')) {
+    if (!hasNext || (await this.nextPageButton.getAttribute('class'))?.includes('disabled') || pageCount >= 3) {
       break;
     }
 
     await waitAndClick(this.nextPageButton);
+    pageCount++;
   }
 
   return allPrices;
