@@ -10,39 +10,48 @@ export class BooksPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.priceLocator = page.locator("//div[contains(@class,'price ta-price-tile')]");
+    this.priceLocator = page.locator('div.price.ta-price-tile');
     this.nextPageButton = page.locator('.ta-next-page');
     this.pagination = page.locator('.pagination');
   }
 
   async getAllPrices(): Promise<number[]> {
-    let allPrices: number[] = [];
+  const allPrices: number[] = [];
 
-    while (true) {
-      await waitAndClick(this.priceLocator.first());
-      const priceElements = await this.priceLocator.allTextContents();
-      const pagePrices = priceElements
-        .map((price) => PriceUtils.parsePrice(price))
-        .filter((num) => !isNaN(num));
-
-      allPrices = [...allPrices, ...pagePrices];
-
-      const hasNext = await this.nextPageButton.isVisible();
-
-      if (!hasNext || (await this.nextPageButton.getAttribute('class'))?.includes('disabled')) {
-        break;
+  while (true) {
+    await this.priceLocator.first().waitFor({ state: 'visible' });
+    const count = await this.priceLocator.count();
+    console.log('priceLocator count:', count); 
+    for (let i = 0; i < count; i++) {
+      const content = await this.priceLocator.nth(i).getAttribute('content');
+      console.log('content attr:', content);
+      if (content) {
+        const price = parseFloat(content);
+        if (!isNaN(price)) {
+          allPrices.push(price);
+        }
       }
-
-      await waitAndClick(this.nextPageButton);
     }
-    return allPrices;
+
+    const hasNext = await this.nextPageButton.isVisible();
+
+    if (!hasNext || (await this.nextPageButton.getAttribute('class'))?.includes('disabled')) {
+      break;
+    }
+
+    await waitAndClick(this.nextPageButton);
   }
+
+  return allPrices;
+}
 
   async verifyPriceDifference() {
     const prices = await this.getAllPrices();
+    console.log(prices)
     expect(prices.length).toBeGreaterThan(0);
 
     const difference = PriceUtils.getDifference(prices);
+    console.log(difference)
 
     expect(difference).toBeGreaterThan(0);
   }
